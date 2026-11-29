@@ -1,2 +1,39 @@
+version: '3.8'
 
+services:
+  db:
+    image: pgvector/pgvector:pg16 # Специальный образ Postgres с уже встроенным pgvector
+    container_name: doc_ai_db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5432:5432" # Чтобы можно было подключиться к БД со своего компьютера через DBeaver/DataGrip
+    volumes:
+      - pgdata:/var/lib/postgresql/data # Сохраняет данные даже после перезагрузки контейнера
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .. # Контекст сборки — корневая папка проекта
+      dockerfile: docker/Dockerfile
+    container_name: doc_ai_api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+      SECRET_KEY: ${SECRET_KEY}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy # Ждет, пока БД полностью запустится
+    volumes:
+      - ../app:/app/app # Монтируем код, чтобы при изменениях не нужно было пересобирать образ (для разработки)
+
+volumes:
+  pgdata:
   
