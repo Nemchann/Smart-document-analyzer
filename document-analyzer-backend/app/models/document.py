@@ -20,4 +20,4 @@ class Document(Base):
     quality_score: Mapped[float] = mapped_column(Float, nullable=True)
 
     owner = relationship("User", back_populates="documents")
-    vectors = relationship("DocumentVector", back_populates="document", cascade="all, delete-orphan")
+    # vectors = relationship("DocumentVector", back_populates="document", cascade="all, delete-orphan")

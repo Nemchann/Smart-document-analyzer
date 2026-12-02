@@ -1,5 +1,7 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
+
+from app.api.routes import auth
 from app.database import get_db
 
 app = FastAPI(title="Document AI API", version="1.0.0")
@@ -19,3 +21,6 @@ async def health_check(db=Depends(get_db)):
 @app.get("/")
 async def root():
     return {"message": "Welcome to Document AI API. Go to /docs for documentation."}
+
+# Подключаем роуты
+app.include_router(auth.router, prefix="/api/v1")
