@@ -2,11 +2,10 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    # Читаем отдельные части из .env
     DB_USER: str
     DB_PASSWORD: str
     DB_NAME: str
-    DB_HOST: str = "db"  # По умолчанию 'db', так как это имя сервиса в docker-compose
+    DB_HOST: str = "db"
     DB_PORT: int = 5432
 
     SECRET_KEY: str
@@ -14,8 +13,13 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> str:
-        # Собираем строку подключения динамически
+        # Асинхронный URL для FastAPI
         return f"postgresql+asyncpg://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+
+    @property
+    def SYNC_DATABASE_URL(self) -> str:
+        # Синхронный URL ТОЛЬКО для Alembic
+        return f"postgresql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
     class Config:
         env_file = ".env"
