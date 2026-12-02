@@ -23,6 +23,8 @@ services:
       context: .. # Контекст сборки — корневая папка проекта
       dockerfile: docker/Dockerfile
     container_name: doc_ai_api
+    env_file:
+      - ../.env
     environment:
       DATABASE_URL: postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
       SECRET_KEY: ${SECRET_KEY}
