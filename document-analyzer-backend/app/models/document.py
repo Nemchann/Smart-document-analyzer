@@ -10,7 +10,7 @@ class Document(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
     file_path: Mapped[str] = mapped_column(String(500), nullable=False)
-    document_type: Mapped[str] = mapped_column(String(50))  # PTS, STS, OSAGO...
+    document_type: Mapped[str] = mapped_column(String(50), nullable=True)  # PTS, STS, OSAGO...
     status: Mapped[str] = mapped_column(String(20), default="processing")  # processing, completed, failed
 
     # Храним извлеченные данные как JSON

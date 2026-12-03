@@ -19,6 +19,16 @@ class DocumentTypeEnum(str, Enum):
 class DocumentUpload(BaseModel):
     document_type: Optional[DocumentTypeEnum] = None
 
+class DocumentUploadResponse(BaseModel):
+    id: int
+    filename: str
+    document_type: Optional[DocumentTypeEnum]
+    status: DocumentStatusEnum
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
 class DocumentFixRequest(BaseModel):
     field_name: str = Field(..., description="Имя поля для исправления (например, 'vin')")
     new_value: str = Field(..., description="Корректное значение")

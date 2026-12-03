@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 
-from app.api.routes import auth
+from app.api.routes import auth, documents
 from app.database import get_db
 
 app = FastAPI(title="Document AI API", version="1.0.0")
@@ -24,3 +24,4 @@ async def root():
 
 # Подключаем роуты
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(documents.router, prefix="/api/v1")
