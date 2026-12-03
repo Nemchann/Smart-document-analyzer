@@ -1,27 +1,55 @@
 from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from jose import jwt, JWTError
+
 from app.database import get_db
 from app.models.user import User
-from sqlalchemy import select
+from app.config import settings
+
+# Схема безопасности для автоматического парсинга заголовка Authorization
+security = HTTPBearer()
 
 
-# Заглушка для получения текущего пользователя
-# В будущем здесь будет decode_jwt + поиск по ID
 async def get_current_user(
-        db: AsyncSession = Depends(get_db),
-        # token: str = Header(...) # Раскомментируем, когда добавим JWT
+        credentials: HTTPAuthorizationCredentials = Depends(security),
+        db: AsyncSession = Depends(get_db)
 ) -> User:
     """
-    Получает текущего авторизованного пользователя.
-    Пока возвращает заглушку или первого пользователя для тестов.
+    Зависимость для получения текущего авторизованного пользователя.
+    Извлекает ID из JWT-токена и загружает пользователя из БД.
     """
-    # TODO: Реальная проверка JWT-токена
-    result = await db.execute(select(User).limit(1))
-    user = result.scalar_one_or_none()
+    token = credentials.credentials
 
-    if not user:
+    # 1. Декодируем токен
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        user_id_str: int = payload.get("sub")
+        if user_id_str is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Невалидный токен: отсутствует идентификатор пользователя",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        # Явно приводим к int
+        user_id = int(user_id_str)
+    except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Пользователь не найден (заглушка)"
+            detail="Невалидный или просроченный токен",
+            headers={"WWW-Authenticate": "Bearer"},
         )
+
+    # 2. Ищем пользователя в БД
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Пользователь не найден",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     return user

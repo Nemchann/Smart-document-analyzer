@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings
+from datetime import timedelta
 
 
 class Settings(BaseSettings):
@@ -10,6 +11,10 @@ class Settings(BaseSettings):
 
     SECRET_KEY: str
     DEBUG: bool = False
+
+    SECRET_KEY: str = "your-secret-key-change-in-prod"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30  # Для MVP 30 минут достаточно
 
     @property
     def DATABASE_URL(self) -> str:
