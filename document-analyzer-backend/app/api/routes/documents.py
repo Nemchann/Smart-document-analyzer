@@ -1,3 +1,4 @@
+import os
 from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks, HTTPException, status, Query, \
     BackgroundTasks, Path
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,12 +7,13 @@ from app.database import get_db
 from app.models.document import Document
 from app.models.user import User
 from app.schemas.document import DocumentUploadResponse, DocumentStatusEnum, DocumentListResponse, \
-    DocumentDetailResponse
+    DocumentDetailResponse, DocumentDeleteResponse
 from app.api.deps import get_current_user
 from app.services.file_service import save_upload_file
 from typing import Optional
 from sqlalchemy import select, func
 from math import ceil
+from sqlalchemy import select, delete as sql_delete
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -122,3 +124,44 @@ async def get_document_detail(
         )
 
     return document
+
+
+@router.delete("/{document_id}", response_model=DocumentDeleteResponse)
+async def delete_document(
+        document_id: int = Path(..., ge=1),
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db)
+):
+    """
+    Удаление документа и связанного с ним файла.
+    Проверяет принадлежность перед удалением.
+    """
+    # 1. Загружаем документ для проверки прав и получения пути к файлу
+    result = await db.execute(
+        select(Document).where(Document.id == document_id)
+    )
+    document = result.scalar_one_or_none()
+
+    # 2. Если нет или чужой → 403 (не 404!)
+    if not document or document.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Документ не найден или доступ запрещен"
+        )
+
+    # 3. Физическое удаление файла с диска
+    try:
+        if os.path.exists(document.file_path):
+            os.remove(document.file_path)
+    except OSError as e:
+        # Логируем ошибку, но НЕ прерываем удаление записи в БД
+        # В продакшене здесь должен быть logger.error(...)
+        print(f"[WARNING] Не удалось удалить файл {document.file_path}: {e}")
+
+    # 4. Удаление записи из БД
+    await db.execute(
+        sql_delete(Document).where(Document.id == document_id)
+    )
+    await db.commit()
+
+    return {"id": document_id, "deleted": True}

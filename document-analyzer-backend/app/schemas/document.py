@@ -102,3 +102,8 @@ class DocumentDetailResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class DocumentDeleteResponse(BaseModel):
+    id: int
+    deleted: bool = True
+    message: str = "Документ успешно удалён"
