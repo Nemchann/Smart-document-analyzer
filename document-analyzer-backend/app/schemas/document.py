@@ -57,15 +57,25 @@ class DocumentResponse(BaseModel):
     class Config:
         from_attributes = True
 
+# Схема для одного элемента в списке
 class DocumentListItem(BaseModel):
     id: int
     filename: str
     document_type: Optional[DocumentTypeEnum]
     status: DocumentStatusEnum
     created_at: datetime
+    quality_score: Optional[float] = None
 
     class Config:
         from_attributes = True
+
+# Схема ответа со списком и мета-данными пагинации
+class DocumentListResponse(BaseModel):
+    items: List[DocumentListItem]
+    total: int
+    page: int
+    limit: int
+    pages: int
 
 class SearchResult(BaseModel):
     document_id: int
@@ -78,3 +88,22 @@ class FixResponse(BaseModel):
     new_value: Any
     is_corrected: bool = True
     updated_at: datetime
+
+class DocumentDetailResponse(BaseModel):
+    id: int
+    filename: str
+    file_path: str
+    document_type: Optional[DocumentTypeEnum]
+    status: DocumentStatusEnum
+    extracted_data: Optional[Dict[str, Any]] = None
+    quality_score: Optional[float] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class DocumentDeleteResponse(BaseModel):
+    id: int
+    deleted: bool = True
+    message: str = "Документ успешно удалён"
