@@ -29,10 +29,6 @@ class DocumentUploadResponse(BaseModel):
     class Config:
         from_attributes = True
 
-class DocumentFixRequest(BaseModel):
-    field_name: str = Field(..., description="Имя поля для исправления (например, 'vin')")
-    new_value: str = Field(..., description="Корректное значение")
-    reason: Optional[str] = None
 
 class SearchQuery(BaseModel):
     query: str = Field(..., min_length=3, description="Текстовый запрос для поиска")
@@ -107,3 +103,16 @@ class DocumentDeleteResponse(BaseModel):
     id: int
     deleted: bool = True
     message: str = "Документ успешно удалён"
+
+class DocumentFixRequest(BaseModel):
+    field_name: str = Field(..., description="Имя поля (например, 'vin', 'brand')")
+    new_value: Any = Field(..., description="Корректное значение")
+    reason: Optional[str] = Field(None, description="Причина исправления")
+
+class DocumentFixResponse(BaseModel):
+    document_id: int
+    field_name: str
+    old_value: Optional[Any]
+    new_value: Any
+    is_corrected: bool = True
+    updated_at: datetime
