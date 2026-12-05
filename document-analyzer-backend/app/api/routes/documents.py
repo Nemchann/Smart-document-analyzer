@@ -1,12 +1,17 @@
-from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks, HTTPException, status
+from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks, HTTPException, status, Query, \
+    BackgroundTasks, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.database import get_db
 from app.models.document import Document
 from app.models.user import User
-from app.schemas.document import DocumentUploadResponse, DocumentStatusEnum
+from app.schemas.document import DocumentUploadResponse, DocumentStatusEnum, DocumentListResponse, \
+    DocumentDetailResponse
 from app.api.deps import get_current_user
 from app.services.file_service import save_upload_file
+from typing import Optional
+from sqlalchemy import select, func
+from math import ceil
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -51,3 +56,69 @@ async def upload_document(
     background_tasks.add_task(process_document_ocr, new_doc.id, file_path)
 
     return new_doc
+
+
+@router.get("/", response_model=DocumentListResponse)
+async def get_documents(
+        page: int = Query(1, ge=1),
+        limit: int = Query(20, ge=1, le=100),
+        status_filter: Optional[DocumentStatusEnum] = Query(None, alias="status"),
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db)
+):
+    """
+    Получение списка документов текущего пользователя с пагинацией.
+    """
+    # Базовый запрос с фильтрацией по пользователю
+    query = select(Document).where(Document.user_id == current_user.id)
+
+    # Дополнительная фильтрация по статусу
+    if status_filter:
+        query = query.where(Document.status == status_filter.value)
+
+    # Считаем общее количество записей для пагинации
+    count_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Применяем пагинацию
+    offset = (page - 1) * limit
+    paginated_query = query.offset(offset).limit(limit).order_by(Document.created_at.desc())
+
+    result = await db.execute(paginated_query)
+    documents = result.scalars().all()
+
+    return DocumentListResponse(
+        items=documents,
+        total=total,
+        page=page,
+        limit=limit,
+        pages=ceil(total / limit) if total > 0 else 0
+    )
+
+
+@router.get("/{document_id}", response_model=DocumentDetailResponse)
+async def get_document_detail(
+        document_id: int = Path(..., ge=1),
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db)
+):
+    """
+    Получение полной информации о документе.
+    Проверяет принадлежность документа текущему пользователю.
+    """
+    # 1. Загружаем документ по ID
+    result = await db.execute(
+        select(Document).where(Document.id == document_id)
+    )
+    document = result.scalar_one_or_none()
+
+    # 2. Если документа нет ИЛИ он принадлежит другому пользователю → 403
+    # Это предотвращает enumeration-атаки (перебор ID чужих документов)
+    if not document or document.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Документ не найден или доступ запрещен"
+        )
+
+    return document
