@@ -28,12 +28,26 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+import os
+from sqlalchemy import engine_from_config, pool
+from alembic import context
+
+
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
 
-    # ВАЖНО: Используем синхронный URL!
+    # Получаем URL из настроек
+    url = settings.SYNC_DATABASE_URL
+
+    # ВАЖНО: Для локальной генерации заменяем docker-host 'db' на localhost
+    # и явно указываем драйвер psycopg2
+    if os.environ.get("ALEMBIC_LOCAL"):
+        url = url.replace("@db:", "@localhost:")
+        if not url.startswith("postgresql+psycopg2://"):
+            url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+
     configuration = {
-        "sqlalchemy.url": settings.SYNC_DATABASE_URL
+        "sqlalchemy.url": url
     }
 
     connectable = engine_from_config(
@@ -49,7 +63,6 @@ def run_migrations_online() -> None:
         )
         with context.begin_transaction():
             context.run_migrations()
-
 
 if context.is_offline_mode():
     run_migrations_offline()

@@ -1,32 +1,22 @@
 import os
 from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks, HTTPException, status, Query, \
-    BackgroundTasks, Path
+    BackgroundTasks, Path, Body
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 from app.database import get_db
 from app.models.document import Document
 from app.models.user import User
 from app.schemas.document import DocumentUploadResponse, DocumentStatusEnum, DocumentListResponse, \
-    DocumentDetailResponse, DocumentDeleteResponse
+    DocumentDetailResponse, DocumentDeleteResponse, DocumentFixRequest, DocumentFixResponse
 from app.api.deps import get_current_user
 from app.services.file_service import save_upload_file
 from typing import Optional
 from sqlalchemy import select, func
 from math import ceil
 from sqlalchemy import select, delete as sql_delete
+from app.services.ocr_service import process_document_ocr
 
 router = APIRouter(prefix="/documents", tags=["documents"])
-
-
-async def process_document_ocr(document_id: int, file_path: str):
-    """
-    Фоновая задача для OCR.
-    Пока заглушка, но здесь будет вызов PaddleOCR.
-    """
-    print(f"[BACKGROUND] Начало обработки документа {document_id}: {file_path}")
-    # TODO: Здесь будет код OCR
-    # await update_document_status(db, document_id, "completed", extracted_data)
-    print(f"[BACKGROUND] Документ {document_id} обработан")
 
 
 @router.post("/", response_model=DocumentUploadResponse, status_code=status.HTTP_202_ACCEPTED)
@@ -165,3 +155,54 @@ async def delete_document(
     await db.commit()
 
     return {"id": document_id, "deleted": True}
+
+
+@router.patch("/{document_id}/fix", response_model=DocumentFixResponse)
+async def fix_document_field(
+        document_id: int = Path(..., ge=1),
+        body: DocumentFixRequest = Body(...),
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db)
+):
+    """
+    Ручное исправление поля распознавания.
+    Обновляет конкретный ключ внутри extracted_data (JSONB).
+    """
+    # 1. Загружаем документ с проверкой прав
+    result = await db.execute(
+        select(Document).where(Document.id == document_id)
+    )
+    document = result.scalar_one_or_none()
+
+    if not document or document.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Документ не найден или доступ запрещен")
+
+    # 2. Проверяем, что документ уже обработан
+    if document.status != "completed":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Невозможно исправить поле: статус '{document.status}'"
+        )
+
+    # 3. Получаем текущие данные и сохраняем старое значение
+    extracted = document.extracted_data or {}
+    old_value = extracted.get(body.field_name)
+
+    # 4. Обновляем поле
+    extracted[body.field_name] = body.new_value
+
+    # 5. Сохраняем изменения в БД
+    await db.execute(
+        update(Document)
+        .where(Document.id == document_id)
+        .values(extracted_data=extracted)
+    )
+    await db.commit()
+
+    return {
+        "document_id": document_id,
+        "field_name": body.field_name,
+        "old_value": old_value,
+        "new_value": body.new_value,
+        "updated_at": document.updated_at  # Или datetime.utcnow()
+    }
