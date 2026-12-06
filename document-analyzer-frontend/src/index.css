@@ -1,0 +1,22 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  color: #e8eaed;
+  background: #111318;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
