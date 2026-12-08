@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, Field
 from datetime import datetime
 from typing import Optional, Dict, Any, List
@@ -20,7 +22,7 @@ class DocumentUpload(BaseModel):
     document_type: Optional[DocumentTypeEnum] = None
 
 class DocumentUploadResponse(BaseModel):
-    id: int
+    id: UUID
     filename: str
     document_type: Optional[DocumentTypeEnum]
     status: DocumentStatusEnum
@@ -41,7 +43,7 @@ class ComparisonRequest(BaseModel):
 # --- Ответы ---
 
 class DocumentResponse(BaseModel):
-    id: int
+    id: UUID
     filename: str
     document_type: Optional[DocumentTypeEnum]
     status: DocumentStatusEnum
@@ -74,7 +76,7 @@ class DocumentListResponse(BaseModel):
     pages: int
 
 class SearchResult(BaseModel):
-    document_id: int
+    document_id: UUID
     score: float
     snippet: Optional[str] = None
 
@@ -86,7 +88,7 @@ class FixResponse(BaseModel):
     updated_at: datetime
 
 class DocumentDetailResponse(BaseModel):
-    id: int
+    id: UUID
     filename: str
     file_path: str
     document_type: Optional[DocumentTypeEnum]
@@ -100,7 +102,7 @@ class DocumentDetailResponse(BaseModel):
         from_attributes = True
 
 class DocumentDeleteResponse(BaseModel):
-    id: int
+    id: UUID
     deleted: bool = True
     message: str = "Документ успешно удалён"
 
@@ -110,7 +112,7 @@ class DocumentFixRequest(BaseModel):
     reason: Optional[str] = Field(None, description="Причина исправления")
 
 class DocumentFixResponse(BaseModel):
-    document_id: int
+    document_id: UUID
     field_name: str
     old_value: Optional[Any]
     new_value: Any

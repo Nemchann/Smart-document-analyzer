@@ -4,7 +4,17 @@ from sqlalchemy import text
 from app.api.routes import auth, documents
 from app.database import get_db
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(title="Document AI API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # Адрес dev-сервера Vite
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health")
 async def health_check(db=Depends(get_db)):
