@@ -7,6 +7,7 @@ from jose import jwt, JWTError
 from app.database import get_db
 from app.models.user import User
 from app.config import settings
+from uuid import UUID
 
 # Схема безопасности для автоматического парсинга заголовка Authorization
 security = HTTPBearer()
@@ -25,15 +26,13 @@ async def get_current_user(
     # 1. Декодируем токен
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        user_id_str: int = payload.get("sub")
+        user_id_str = payload.get("sub")
         if user_id_str is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Невалидный токен: отсутствует идентификатор пользователя",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-        # Явно приводим к int
-        user_id = int(user_id_str)
     except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -42,7 +41,7 @@ async def get_current_user(
         )
 
     # 2. Ищем пользователя в БД
-    result = await db.execute(select(User).where(User.id == user_id))
+    result = await db.execute(select(User).where(User.id == user_id_str))
     user = result.scalar_one_or_none()
 
     if user is None:
