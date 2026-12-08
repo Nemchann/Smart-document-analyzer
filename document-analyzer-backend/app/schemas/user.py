@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
 from typing import Optional
@@ -15,7 +17,7 @@ class UserLogin(BaseModel):
 # --- Ответы (Response) ---
 
 class UserResponse(BaseModel):
-    id: int
+    id: UUID
     email: str
     created_at: datetime
 
