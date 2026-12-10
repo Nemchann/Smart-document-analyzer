@@ -19,7 +19,7 @@ export interface DocumentUploadResponse {
 }
 
 export interface DocumentListItem {
-  id: string | number
+  id: string
   filename: string
   document_type: DocumentType | null
   status: DocumentStatus

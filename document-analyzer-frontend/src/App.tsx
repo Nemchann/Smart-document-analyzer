@@ -8,6 +8,7 @@ import {
   useParams,
 } from 'react-router'
 
+import { DocumentsPage } from './pages/DocumentsPage'
 import { DashboardPage } from './pages/DashboardPage' 
 import { useTheme } from './hooks/useTheme'
 import { useAuth } from './hooks/useAuth'
@@ -104,10 +105,21 @@ function App() {
 />
 
 
-            <Route
-              path="documents"
-              element={<PlaceholderPage title="Документы" />}
-            />
+            
+<Route
+  path="documents"
+  element={
+    auth.token ? (
+      <DocumentsPage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
 
             <Route
               path="documents/:id"

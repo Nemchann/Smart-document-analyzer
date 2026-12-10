@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { authService } from '../services/auth'
 import { ApiError } from '../services/api'
 
@@ -107,11 +107,11 @@ export function useAuth() {
     return user
   }
 
-  function logout() {
-    removeToken()
-    setSession(null)
-    setRestoreError('')
-  }
+  const logout = useCallback(() => {
+  removeToken()
+  setSession(null)
+  setRestoreError('')
+}, [])
 
   return {
     user: session?.user ?? null,
