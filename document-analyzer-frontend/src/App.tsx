@@ -4,8 +4,13 @@ import {
   Routes,
   Route,
   useParams,
+  Navigate,
 } from 'react-router'
 
+import { UploadPage } from './pages/UploadPage'
+import { useAuth } from './hooks/useAuth'
+import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
 import { useTheme } from './hooks/useTheme'
 import { AppLayout } from './components/layout/AppLayout'
 import { Card } from './components/ui/Card'
@@ -28,6 +33,7 @@ function DocumentPage() {
 
 function App() {
   const { theme, setTheme } = useTheme()
+  const auth = useAuth()
 
   return (
     <BrowserRouter>
@@ -43,12 +49,28 @@ function App() {
           <Route index element={<PlaceholderPage title="Обзор" />} />
           <Route path="documents" element={<PlaceholderPage title="Документы" />} />
           <Route path="documents/:id" element={<DocumentPage />} />
-          <Route path="upload" element={<PlaceholderPage title="Загрузка" />} />
+          
+<Route
+  path="upload"
+  element={
+    auth.isRestoring ? (
+      <PlaceholderPage title="Восстанавливаем сессию..." />
+    ) : auth.token ? (
+      <UploadPage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
           <Route path="compare" element={<PlaceholderPage title="Сравнение" />} />
           <Route path="search" element={<PlaceholderPage title="Поиск" />} />
           <Route path="settings" element={<PlaceholderPage title="Настройки" />} />
-          <Route path="login" element={<PlaceholderPage title="Вход" />} />
-          <Route path="register" element={<PlaceholderPage title="Регистрация" />} />
+          <Route path="login" element={<LoginPage auth={auth} />} />
+          <Route path="register" element={<RegisterPage />} />
           <Route path="*" element={<PlaceholderPage title="Страница не найдена" />} />
         </Route>
       </Routes>
