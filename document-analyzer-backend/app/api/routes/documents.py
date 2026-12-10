@@ -1,4 +1,6 @@
 import os
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks, HTTPException, status, Query, \
     BackgroundTasks, Path, Body
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -91,7 +93,7 @@ async def get_documents(
 
 @router.get("/{document_id}", response_model=DocumentDetailResponse)
 async def get_document_detail(
-        document_id: int = Path(..., ge=1),
+        document_id: UUID = Path(...),
         current_user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db)
 ):
@@ -118,7 +120,7 @@ async def get_document_detail(
 
 @router.delete("/{document_id}", response_model=DocumentDeleteResponse)
 async def delete_document(
-        document_id: int = Path(..., ge=1),
+        document_id: UUID = Path(...),
         current_user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db)
 ):
@@ -159,7 +161,7 @@ async def delete_document(
 
 @router.patch("/{document_id}/fix", response_model=DocumentFixResponse)
 async def fix_document_field(
-        document_id: int = Path(..., ge=1),
+        document_id: UUID = Path(...),
         body: DocumentFixRequest = Body(...),
         current_user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db)
