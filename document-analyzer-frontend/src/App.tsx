@@ -1,0 +1,169 @@
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+  useParams,
+} from 'react-router'
+
+import { DocumentsPage } from './pages/DocumentsPage'
+import { DashboardPage } from './pages/DashboardPage' 
+import { useTheme } from './hooks/useTheme'
+import { useAuth } from './hooks/useAuth'
+
+import { AppLayout } from './components/layout/AppLayout'
+import { Card } from './components/ui/Card'
+
+import { RegisterPage } from './pages/RegisterPage'
+import { LoginPage } from './pages/LoginPage'
+import { UploadPage } from './pages/UploadPage'
+
+import './App.css'
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <Card padding="lg" className="placeholder-page">
+      <h1>{title}</h1>
+      <p>Страница находится в разработке</p>
+    </Card>
+  )
+}
+
+function DocumentPage() {
+  const { id } = useParams()
+
+  return <PlaceholderPage title={`Документ ${id}`} />
+}
+
+function App() {
+  const { theme, setTheme } = useTheme()
+  const auth = useAuth()
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route
+          element={
+            <AppLayout
+              theme={theme}
+              onThemeChange={setTheme}
+              user={auth.user}
+              onLogout={auth.logout}
+            />
+          }
+        >
+          <Route
+            path="login"
+            element={
+              auth.isAuthenticated ? (
+                <Navigate to="/" replace />
+              ) : (
+                <LoginPage auth={auth} />
+              )
+            }
+          />
+
+          <Route
+            path="register"
+            element={
+              auth.isRestoring ? (
+                <PlaceholderPage title="Восстанавливаем сессию..." />
+              ) : auth.isAuthenticated ? (
+                <Navigate to="/" replace />
+              ) : (
+                <RegisterPage />
+              )
+            }
+          />
+
+          <Route
+            element={
+              auth.isRestoring ? (
+                <PlaceholderPage title="Восстанавливаем сессию..." />
+              ) : auth.isAuthenticated ? (
+                <Outlet />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          >
+            
+<Route
+  index
+  element={
+    auth.token ? (
+      <DashboardPage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
+
+            
+<Route
+  path="documents"
+  element={
+    auth.token ? (
+      <DocumentsPage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
+
+            <Route
+              path="documents/:id"
+              element={<DocumentPage />}
+            />
+
+            <Route
+              path="upload"
+              element={
+                auth.token ? (
+                  <UploadPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+
+            <Route
+              path="compare"
+              element={<PlaceholderPage title="Сравнение" />}
+            />
+
+            <Route
+              path="search"
+              element={<PlaceholderPage title="Поиск" />}
+            />
+
+            <Route
+              path="settings"
+              element={<PlaceholderPage title="Настройки" />}
+            />
+          </Route>
+
+          <Route
+            path="*"
+            element={<PlaceholderPage title="Страница не найдена" />}
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
+}
+
+export default App

@@ -1,0 +1,23 @@
+
+.card {
+  min-width: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.card--none {
+  padding: 0;
+}
+
+.card--sm {
+  padding: var(--space-3);
+}
+
+.card--md {
+  padding: var(--space-4);
+}
+
+.card--lg {
+  padding: var(--space-6);
+}
