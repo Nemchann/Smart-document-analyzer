@@ -1,3 +1,4 @@
+import uuid
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -57,7 +58,7 @@ class DocumentResponse(BaseModel):
 
 # Схема для одного элемента в списке
 class DocumentListItem(BaseModel):
-    id: int
+    id: UUID
     filename: str
     document_type: Optional[DocumentTypeEnum]
     status: DocumentStatusEnum
