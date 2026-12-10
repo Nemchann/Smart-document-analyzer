@@ -1,0 +1,71 @@
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+
+  /* Backgrounds */
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0f2f5;
+  --color-border: #e2e5ea;
+
+  /* Text */
+  --color-text: #18212f;
+  --color-text-secondary: #626d7d;
+
+  /* Accent */
+  --color-accent: #305dcc;
+  --color-accent-hover: #254db5;
+  --color-on-accent: #ffffff;
+
+  /* Status colors */
+  --color-success: #23815b;
+  --color-warning: #946200;
+  --color-danger: #c04444;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 220ms ease;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --color-bg: #111318;
+  --color-surface: #191c22;
+  --color-surface-hover: #22262e;
+  --color-border: #303641;
+
+  /* Text */
+  --color-text: #eceef3;
+  --color-text-secondary: #9da6b6;
+
+  /* Accent */
+  --color-accent: #83a5ff;
+  --color-accent-hover: #a0baff;
+  --color-on-accent: #111b32;
+
+  /* Status colors */
+  --color-success: #55bd8c;
+  --color-warning: #e0b464;
+  --color-danger: #ed8181;
+}
