@@ -1,5 +1,6 @@
 
 import { Link, NavLink } from 'react-router'
+
 import {
   ScanText,
   LayoutDashboard,
@@ -9,10 +10,18 @@ import {
   Search,
   Settings,
   LogIn,
+  LogOut,
   UserPlus,
 } from 'lucide-react'
 
+import type { UserResponse } from '../../types/auth'
+
 import './Sidebar.css'
+
+interface SidebarProps {
+  user: UserResponse | null
+  onLogout: () => void
+}
 
 const mainNavigation = [
   { path: '/', label: 'Обзор', icon: LayoutDashboard },
@@ -22,23 +31,29 @@ const mainNavigation = [
   { path: '/search', label: 'Поиск', icon: Search },
 ]
 
-const secondaryNavigation = [
-  { path: '/settings', label: 'Настройки', icon: Settings },
-  { path: '/login', label: 'Вход', icon: LogIn },
-  { path: '/register', label: 'Регистрация', icon: UserPlus },
-]
-
-export function Sidebar() {
+export function Sidebar({
+  user,
+  onLogout,
+}: SidebarProps) {
   return (
     <aside className="sidebar">
       <Link to="/" className="sidebar-brand">
         <div className="sidebar-brand-icon">
-          <ScanText size={23} strokeWidth={1.8} aria-hidden="true" />
+          <ScanText
+            size={23}
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
         </div>
 
         <div className="sidebar-brand-text">
-          <span className="sidebar-brand-name">SmartDoc</span>
-          <span className="sidebar-brand-caption">Document AI</span>
+          <span className="sidebar-brand-name">
+            SmartDoc
+          </span>
+
+          <span className="sidebar-brand-caption">
+            Document AI
+          </span>
         </div>
       </Link>
 
@@ -57,7 +72,11 @@ export function Sidebar() {
             end={item.path === '/'}
             className="sidebar-link"
           >
-            <item.icon size={19} strokeWidth={1.8} aria-hidden="true" />
+            <item.icon
+              size={19}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
             <span>{item.label}</span>
           </NavLink>
         ))}
@@ -65,18 +84,63 @@ export function Sidebar() {
 
       <nav
         className="sidebar-footer"
-        aria-label="Дополнительная навигация"
+        aria-label="Управление аккаунтом"
       >
-        {secondaryNavigation.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className="sidebar-link"
-          >
-            <item.icon size={19} strokeWidth={1.8} aria-hidden="true" />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
+        <NavLink
+          to="/settings"
+          className="sidebar-link"
+        >
+          <Settings size={19} aria-hidden="true" />
+          <span>Настройки</span>
+        </NavLink>
+
+        {user ? (
+          <>
+            <div className="sidebar-profile">
+              <div
+                className="sidebar-avatar"
+                aria-hidden="true"
+              >
+                {user.email.charAt(0).toUpperCase()}
+              </div>
+
+              <div className="sidebar-profile-info">
+                <strong title={user.email}>
+                  {user.email}
+                </strong>
+
+                <span>Мой аккаунт</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="sidebar-link sidebar-logout"
+              onClick={onLogout}
+            >
+              <LogOut size={19} aria-hidden="true" />
+              <span>Выйти из аккаунта</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <NavLink
+              to="/login"
+              className="sidebar-link"
+            >
+              <LogIn size={19} aria-hidden="true" />
+              <span>Вход</span>
+            </NavLink>
+
+            <NavLink
+              to="/register"
+              className="sidebar-link"
+            >
+              <UserPlus size={19} aria-hidden="true" />
+              <span>Регистрация</span>
+            </NavLink>
+          </>
+        )}
       </nav>
     </aside>
   )

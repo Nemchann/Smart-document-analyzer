@@ -3,11 +3,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
   LogIn,
-  LogOut,
   ArrowRight,
   LoaderCircle,
   CheckCircle,
-  UserCircle,
 } from 'lucide-react'
 
 import { Button } from '../components/ui/Button'
@@ -78,52 +76,7 @@ export function LoginPage({ auth }: LoginPageProps) {
     )
   }
 
-  if (auth.user) {
-    return (
-      <div className="auth-page">
-        <Card className="auth-card" padding="lg">
-          <div className="auth-icon">
-            <UserCircle size={26} aria-hidden="true" />
-          </div>
 
-          <div className="auth-heading">
-            <h1>Вы вошли в аккаунт</h1>
-            <p>Ваш профиль успешно загружен с сервера.</p>
-          </div>
-
-          <div className="auth-success" role="status">
-            <CheckCircle size={18} aria-hidden="true" />
-            Авторизация успешна
-          </div>
-
-          <div className="auth-profile">
-            <span className="auth-hint">
-              Электронная почта
-            </span>
-            <strong>{auth.user.email}</strong>
-
-            <span className="auth-hint">
-              Идентификатор пользователя
-            </span>
-            <span>{auth.user.id}</span>
-          </div>
-
-          <Link className="auth-link-button" to="/upload">
-            Перейти к загрузке
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-
-          <Button
-            variant="secondary"
-            onClick={auth.logout}
-          >
-            <LogOut size={17} aria-hidden="true" />
-            Выйти из аккаунта
-          </Button>
-        </Card>
-      </div>
-    )
-  }
 
   return (
     <div className="auth-page">

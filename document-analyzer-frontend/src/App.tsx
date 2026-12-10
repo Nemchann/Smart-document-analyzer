@@ -3,17 +3,22 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  useParams,
   Navigate,
+  Outlet,
+  useParams,
 } from 'react-router'
 
-import { UploadPage } from './pages/UploadPage'
-import { useAuth } from './hooks/useAuth'
-import { LoginPage } from './pages/LoginPage'
-import { RegisterPage } from './pages/RegisterPage'
+import { DashboardPage } from './pages/DashboardPage' 
 import { useTheme } from './hooks/useTheme'
+import { useAuth } from './hooks/useAuth'
+
 import { AppLayout } from './components/layout/AppLayout'
 import { Card } from './components/ui/Card'
+
+import { RegisterPage } from './pages/RegisterPage'
+import { LoginPage } from './pages/LoginPage'
+import { UploadPage } from './pages/UploadPage'
+
 import './App.css'
 
 function PlaceholderPage({ title }: { title: string }) {
@@ -43,20 +48,52 @@ function App() {
             <AppLayout
               theme={theme}
               onThemeChange={setTheme}
+              user={auth.user}
+              onLogout={auth.logout}
             />
           }
         >
-          <Route index element={<PlaceholderPage title="Обзор" />} />
-          <Route path="documents" element={<PlaceholderPage title="Документы" />} />
-          <Route path="documents/:id" element={<DocumentPage />} />
-          
+          <Route
+            path="login"
+            element={
+              auth.isAuthenticated ? (
+                <Navigate to="/" replace />
+              ) : (
+                <LoginPage auth={auth} />
+              )
+            }
+          />
+
+          <Route
+            path="register"
+            element={
+              auth.isRestoring ? (
+                <PlaceholderPage title="Восстанавливаем сессию..." />
+              ) : auth.isAuthenticated ? (
+                <Navigate to="/" replace />
+              ) : (
+                <RegisterPage />
+              )
+            }
+          />
+
+          <Route
+            element={
+              auth.isRestoring ? (
+                <PlaceholderPage title="Восстанавливаем сессию..." />
+              ) : auth.isAuthenticated ? (
+                <Outlet />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          >
+            
 <Route
-  path="upload"
+  index
   element={
-    auth.isRestoring ? (
-      <PlaceholderPage title="Восстанавливаем сессию..." />
-    ) : auth.token ? (
-      <UploadPage
+    auth.token ? (
+      <DashboardPage
         token={auth.token}
         onUnauthorized={auth.logout}
       />
@@ -66,12 +103,51 @@ function App() {
   }
 />
 
-          <Route path="compare" element={<PlaceholderPage title="Сравнение" />} />
-          <Route path="search" element={<PlaceholderPage title="Поиск" />} />
-          <Route path="settings" element={<PlaceholderPage title="Настройки" />} />
-          <Route path="login" element={<LoginPage auth={auth} />} />
-          <Route path="register" element={<RegisterPage />} />
-          <Route path="*" element={<PlaceholderPage title="Страница не найдена" />} />
+
+            <Route
+              path="documents"
+              element={<PlaceholderPage title="Документы" />}
+            />
+
+            <Route
+              path="documents/:id"
+              element={<DocumentPage />}
+            />
+
+            <Route
+              path="upload"
+              element={
+                auth.token ? (
+                  <UploadPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+
+            <Route
+              path="compare"
+              element={<PlaceholderPage title="Сравнение" />}
+            />
+
+            <Route
+              path="search"
+              element={<PlaceholderPage title="Поиск" />}
+            />
+
+            <Route
+              path="settings"
+              element={<PlaceholderPage title="Настройки" />}
+            />
+          </Route>
+
+          <Route
+            path="*"
+            element={<PlaceholderPage title="Страница не найдена" />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>
