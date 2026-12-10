@@ -35,6 +35,7 @@ services:
         condition: service_healthy # Ждет, пока БД полностью запустится
     volumes:
       - ../app:/app/app # Монтируем код, чтобы при изменениях не нужно было пересобирать образ (для разработки)
+      - ../alembic:/app/alembic
 
 volumes:
   pgdata:

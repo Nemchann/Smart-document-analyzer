@@ -22,7 +22,8 @@
   ```
 3. Соберите и запустите контейнеры:
 ```bash
-   docker-compose up --build -d
+  cd docker
+  docker-compose up --build -d
 ```
 4. Примените миграции базы данных:
 ```bash

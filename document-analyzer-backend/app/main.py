@@ -1,10 +1,32 @@
 from fastapi import FastAPI, Depends
+from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text
 
 from app.api.routes import auth, documents
 from app.database import get_db
+from app.core.exceptions import (
+    app_exception_handler,
+    validation_exception_handler,
+    generic_exception_handler,
+    AppException
+)
+
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Document AI API", version="1.0.0")
+
+# Регистрируем хендлеры ПОСЛЕ создания app, ДО подключения роутов
+app.add_exception_handler(AppException, app_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # Адрес dev-сервера Vite
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health")
 async def health_check(db=Depends(get_db)):
