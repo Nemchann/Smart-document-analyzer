@@ -8,6 +8,7 @@ import {
   useParams,
 } from 'react-router'
 
+import { SearchPage } from './pages/SearchPage'
 import { DocumentDetailPage } from './pages/DocumentDetailPage'
 import { DocumentsPage } from './pages/DocumentsPage'
 import { DashboardPage } from './pages/DashboardPage' 
@@ -176,10 +177,21 @@ function App() {
               element={<PlaceholderPage title="Сравнение" />}
             />
 
-            <Route
-              path="search"
-              element={<PlaceholderPage title="Поиск" />}
-            />
+            
+<Route
+  path="search"
+  element={
+    auth.token ? (
+      <SearchPage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
 
             <Route
               path="settings"
