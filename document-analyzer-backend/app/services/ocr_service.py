@@ -1,10 +1,14 @@
 import asyncio
+import os
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 from app.models.document import Document
 from app.database import get_db  # Импортируем factory для создания сессий
 from app.models.document_vector import DocumentVector
 from app.services.embedding_service import generate_embedding
+from app.services.ocr.paddle_ocr_adapter import recognize_document
+
 
 async def process_document_ocr(document_id: int, file_path: str):
     """
@@ -19,6 +23,16 @@ async def process_document_ocr(document_id: int, file_path: str):
             await asyncio.sleep(3)
 
             mock_data = {"vin": "XTA...", "brand": "LADA", "model": "Vesta"}
+
+            # ✅ БЕЗОПАСНЫЙ ВЫЗОВ: используем адаптер вместо хардкода
+            if os.getenv("USE_REAL_OCR", "false").lower() == "true":
+                mock_data = await recognize_document(file_path)
+            else:
+                # Fallback на заглушку для надежности
+                await asyncio.sleep(3)
+                mock_data = {"vin": "XTA...", "brand": "LADA", "model": "Vesta"}
+
+
             text_for_embedding = " ".join(str(v) for v in mock_data.values())
             embedding = generate_embedding(text_for_embedding)
 
