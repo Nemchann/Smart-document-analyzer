@@ -1,1 +1,4 @@
 .env
+__pycache__/
+*.db
+alembic/versions/__pycache__/
