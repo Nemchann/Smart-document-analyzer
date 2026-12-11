@@ -8,6 +8,7 @@ import {
   useParams,
 } from 'react-router'
 
+import { ComparePage } from './pages/ComparePage'
 import { SearchPage } from './pages/SearchPage'
 import { DocumentDetailPage } from './pages/DocumentDetailPage'
 import { DocumentsPage } from './pages/DocumentsPage'
@@ -172,10 +173,21 @@ function App() {
               }
             />
 
-            <Route
-              path="compare"
-              element={<PlaceholderPage title="Сравнение" />}
-            />
+            
+<Route
+  path="compare"
+  element={
+    auth.token ? (
+      <ComparePage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
 
             
 <Route
