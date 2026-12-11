@@ -389,3 +389,127 @@
     font-size: 16px;
   }
 }
+
+/* Mobile comparison cards */
+
+.compare-mobile-list {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .compare-table {
+    display: none;
+  }
+
+  .compare-table-scroll {
+    overflow: visible;
+    border: 0;
+  }
+
+  .compare-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .compare-mobile-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    min-width: 0;
+    padding: var(--space-3);
+
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .compare-mobile-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .compare-mobile-field-header strong {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .compare-mobile-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .compare-mobile-values > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .compare-mobile-values > div:last-child {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .compare-mobile-values span {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+  }
+
+  .compare-mobile-values pre {
+    margin: 0;
+
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .compare-result-heading > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .compare-card {
+    padding: var(--space-4);
+  }
+}
+
+/* Compact statistics on mobile */
+
+@media (min-width: 360px) and (max-width: 767px) {
+  .compare-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .compare-stats .compare-stat {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .compare-stat > svg {
+    display: none;
+  }
+
+  .compare-stat span {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .compare-stat strong {
+    font-size: 25px;
+  }
+}

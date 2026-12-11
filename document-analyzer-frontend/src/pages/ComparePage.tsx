@@ -700,7 +700,57 @@ export function ComparePage({
                 </p>
               </div>
             ) : (
-              <div className="compare-table-scroll">
+              
+<div className="compare-table-scroll">
+  <div className="compare-mobile-list">
+    {visibleFields.map((field) => (
+      <div
+        key={field.key}
+        className="compare-mobile-field"
+      >
+        <div className="compare-mobile-field-header">
+          <strong>
+            {getFieldLabel(field.key)}
+          </strong>
+
+          <span
+            className={
+              `compare-status compare-${field.status}`
+            }
+          >
+            {field.status === 'match' ? (
+              <CheckCircle size={16} />
+            ) : field.status === 'mismatch' ? (
+              <AlertCircle size={16} />
+            ) : (
+              <MinusCircle size={16} />
+            )}
+
+            {statusLabels[field.status]}
+          </span>
+        </div>
+
+        <div className="compare-mobile-values">
+          <div>
+            <span>Документ 1</span>
+
+            <pre>
+              {formatFieldValue(field.left)}
+            </pre>
+          </div>
+
+          <div>
+            <span>Документ 2</span>
+
+            <pre>
+              {formatFieldValue(field.right)}
+            </pre>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
                 <table className="compare-table">
                   <thead>
                     <tr>
