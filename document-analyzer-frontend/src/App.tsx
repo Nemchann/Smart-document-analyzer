@@ -12,6 +12,9 @@ import { useTheme } from './hooks/useTheme'
 import { useAuth } from './hooks/useAuth'
 
 import { AppLayout } from './components/layout/AppLayout'
+import { AuthLayout } from './components/layout/AuthLayout'
+import { ScrollToTop } from './components/layout/ScrollToTop'
+
 import { Card } from './components/ui/Card'
 
 import { RegisterPage } from './pages/RegisterPage'
@@ -23,13 +26,14 @@ import { DocumentDetailPage } from './pages/DocumentDetailPage'
 import { SearchPage } from './pages/SearchPage'
 import { ComparePage } from './pages/ComparePage'
 import { SettingsPage } from './pages/SettingsPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 import './App.css'
 
-function PlaceholderPage({ title }: { title: string }) {
+function SessionLoading() {
   return (
     <Card padding="lg" className="placeholder-page">
-      <h1>{title}</h1>
+      <h1>Восстанавливаем сессию...</h1>
     </Card>
   )
 }
@@ -65,26 +69,24 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
+
       <Routes>
+        {/* Публичная часть приложения */}
+
         <Route
           element={
-            <AppLayout
+            <AuthLayout
               theme={theme}
               onThemeChange={setTheme}
-              user={auth.user}
-              onLogout={auth.logout}
             />
           }
         >
-          {/* Авторизация */}
-
           <Route
             path="login"
             element={
               auth.isRestoring ? (
-                <PlaceholderPage
-                  title="Восстанавливаем сессию..."
-                />
+                <SessionLoading />
               ) : auth.isAuthenticated ? (
                 <Navigate to="/" replace />
               ) : (
@@ -93,15 +95,11 @@ function App() {
             }
           />
 
-          {/* Регистрация */}
-
           <Route
             path="register"
             element={
               auth.isRestoring ? (
-                <PlaceholderPage
-                  title="Восстанавливаем сессию..."
-                />
+                <SessionLoading />
               ) : auth.isAuthenticated ? (
                 <Navigate to="/" replace />
               ) : (
@@ -109,24 +107,39 @@ function App() {
               )
             }
           />
+        </Route>
 
-          {/* Защищённые маршруты */}
+        {/* Проверка авторизации */}
+
+        <Route
+          element={
+            auth.isRestoring ? (
+              <div className="auth-layout">
+                <div />
+
+                <main className="auth-layout-main">
+                  <SessionLoading />
+                </main>
+              </div>
+            ) : auth.isAuthenticated ? (
+              <Outlet />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        >
+          {/* Защищённое рабочее пространство */}
 
           <Route
             element={
-              auth.isRestoring ? (
-                <PlaceholderPage
-                  title="Восстанавливаем сессию..."
-                />
-              ) : auth.isAuthenticated ? (
-                <Outlet />
-              ) : (
-                <Navigate to="/login" replace />
-              )
+              <AppLayout
+                theme={theme}
+                onThemeChange={setTheme}
+                user={auth.user}
+                onLogout={auth.logout}
+              />
             }
           >
-            {/* Главная страница */}
-
             <Route
               index
               element={
@@ -140,8 +153,6 @@ function App() {
                 )
               }
             />
-
-            {/* Реестр документов */}
 
             <Route
               path="documents"
@@ -157,8 +168,6 @@ function App() {
               }
             />
 
-            {/* Карточка документа */}
-
             <Route
               path="documents/:id"
               element={
@@ -172,8 +181,6 @@ function App() {
                 )
               }
             />
-
-            {/* Загрузка документов */}
 
             <Route
               path="upload"
@@ -189,8 +196,6 @@ function App() {
               }
             />
 
-            {/* Сравнение документов */}
-
             <Route
               path="compare"
               element={
@@ -205,8 +210,6 @@ function App() {
               }
             />
 
-            {/* Интеллектуальный поиск */}
-
             <Route
               path="search"
               element={
@@ -220,8 +223,6 @@ function App() {
                 )
               }
             />
-
-            {/* Настройки пользователя */}
 
             <Route
               path="settings"
@@ -238,18 +239,12 @@ function App() {
                 )
               }
             />
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
           </Route>
-
-          {/* Несуществующие страницы */}
-
-          <Route
-            path="*"
-            element={
-              <PlaceholderPage
-                title="Страница не найдена"
-              />
-            }
-          />
         </Route>
       </Routes>
     </BrowserRouter>
