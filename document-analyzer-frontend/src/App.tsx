@@ -8,11 +8,6 @@ import {
   useParams,
 } from 'react-router'
 
-import { ComparePage } from './pages/ComparePage'
-import { SearchPage } from './pages/SearchPage'
-import { DocumentDetailPage } from './pages/DocumentDetailPage'
-import { DocumentsPage } from './pages/DocumentsPage'
-import { DashboardPage } from './pages/DashboardPage' 
 import { useTheme } from './hooks/useTheme'
 import { useAuth } from './hooks/useAuth'
 
@@ -21,7 +16,13 @@ import { Card } from './components/ui/Card'
 
 import { RegisterPage } from './pages/RegisterPage'
 import { LoginPage } from './pages/LoginPage'
+import { DashboardPage } from './pages/DashboardPage'
 import { UploadPage } from './pages/UploadPage'
+import { DocumentsPage } from './pages/DocumentsPage'
+import { DocumentDetailPage } from './pages/DocumentDetailPage'
+import { SearchPage } from './pages/SearchPage'
+import { ComparePage } from './pages/ComparePage'
+import { SettingsPage } from './pages/SettingsPage'
 
 import './App.css'
 
@@ -29,19 +30,19 @@ function PlaceholderPage({ title }: { title: string }) {
   return (
     <Card padding="lg" className="placeholder-page">
       <h1>{title}</h1>
-      <p>Страница находится в разработке</p>
     </Card>
   )
 }
 
+interface DocumentPageProps {
+  token: string
+  onUnauthorized: () => void
+}
 
 function DocumentPage({
   token,
   onUnauthorized,
-}: {
-  token: string
-  onUnauthorized: () => void
-}) {
+}: DocumentPageProps) {
   const { id } = useParams()
 
   if (!id) {
@@ -57,7 +58,6 @@ function DocumentPage({
     />
   )
 }
-
 
 function App() {
   const { theme, setTheme } = useTheme()
@@ -76,10 +76,16 @@ function App() {
             />
           }
         >
+          {/* Авторизация */}
+
           <Route
             path="login"
             element={
-              auth.isAuthenticated ? (
+              auth.isRestoring ? (
+                <PlaceholderPage
+                  title="Восстанавливаем сессию..."
+                />
+              ) : auth.isAuthenticated ? (
                 <Navigate to="/" replace />
               ) : (
                 <LoginPage auth={auth} />
@@ -87,11 +93,15 @@ function App() {
             }
           />
 
+          {/* Регистрация */}
+
           <Route
             path="register"
             element={
               auth.isRestoring ? (
-                <PlaceholderPage title="Восстанавливаем сессию..." />
+                <PlaceholderPage
+                  title="Восстанавливаем сессию..."
+                />
               ) : auth.isAuthenticated ? (
                 <Navigate to="/" replace />
               ) : (
@@ -100,10 +110,14 @@ function App() {
             }
           />
 
+          {/* Защищённые маршруты */}
+
           <Route
             element={
               auth.isRestoring ? (
-                <PlaceholderPage title="Восстанавливаем сессию..." />
+                <PlaceholderPage
+                  title="Восстанавливаем сессию..."
+                />
               ) : auth.isAuthenticated ? (
                 <Outlet />
               ) : (
@@ -111,53 +125,55 @@ function App() {
               )
             }
           >
-            
-<Route
-  index
-  element={
-    auth.token ? (
-      <DashboardPage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+            {/* Главная страница */}
 
+            <Route
+              index
+              element={
+                auth.token ? (
+                  <DashboardPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
 
-            
-<Route
-  path="documents"
-  element={
-    auth.token ? (
-      <DocumentsPage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+            {/* Реестр документов */}
 
+            <Route
+              path="documents"
+              element={
+                auth.token ? (
+                  <DocumentsPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
 
-            
-<Route
-  path="documents/:id"
-  element={
-    auth.token ? (
-      <DocumentPage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+            {/* Карточка документа */}
 
+            <Route
+              path="documents/:id"
+              element={
+                auth.token ? (
+                  <DocumentPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+
+            {/* Загрузка документов */}
 
             <Route
               path="upload"
@@ -173,47 +189,66 @@ function App() {
               }
             />
 
-            
-<Route
-  path="compare"
-  element={
-    auth.token ? (
-      <ComparePage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+            {/* Сравнение документов */}
 
+            <Route
+              path="compare"
+              element={
+                auth.token ? (
+                  <ComparePage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
 
-            
-<Route
-  path="search"
-  element={
-    auth.token ? (
-      <SearchPage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+            {/* Интеллектуальный поиск */}
 
+            <Route
+              path="search"
+              element={
+                auth.token ? (
+                  <SearchPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+
+            {/* Настройки пользователя */}
 
             <Route
               path="settings"
-              element={<PlaceholderPage title="Настройки" />}
+              element={
+                auth.user ? (
+                  <SettingsPage
+                    user={auth.user}
+                    theme={theme}
+                    onThemeChange={setTheme}
+                    onLogout={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
           </Route>
 
+          {/* Несуществующие страницы */}
+
           <Route
             path="*"
-            element={<PlaceholderPage title="Страница не найдена" />}
+            element={
+              <PlaceholderPage
+                title="Страница не найдена"
+              />
+            }
           />
         </Route>
       </Routes>
