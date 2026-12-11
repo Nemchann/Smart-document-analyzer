@@ -8,6 +8,7 @@ import {
   useParams,
 } from 'react-router'
 
+import { DocumentDetailPage } from './pages/DocumentDetailPage'
 import { DocumentsPage } from './pages/DocumentsPage'
 import { DashboardPage } from './pages/DashboardPage' 
 import { useTheme } from './hooks/useTheme'
@@ -31,11 +32,30 @@ function PlaceholderPage({ title }: { title: string }) {
   )
 }
 
-function DocumentPage() {
+
+function DocumentPage({
+  token,
+  onUnauthorized,
+}: {
+  token: string
+  onUnauthorized: () => void
+}) {
   const { id } = useParams()
 
-  return <PlaceholderPage title={`Документ ${id}`} />
+  if (!id) {
+    return <Navigate to="/documents" replace />
+  }
+
+  return (
+    <DocumentDetailPage
+      key={id}
+      id={id}
+      token={token}
+      onUnauthorized={onUnauthorized}
+    />
+  )
 }
+
 
 function App() {
   const { theme, setTheme } = useTheme()
@@ -121,10 +141,21 @@ function App() {
 />
 
 
-            <Route
-              path="documents/:id"
-              element={<DocumentPage />}
-            />
+            
+<Route
+  path="documents/:id"
+  element={
+    auth.token ? (
+      <DocumentPage
+        token={auth.token}
+        onUnauthorized={auth.logout}
+      />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
+
 
             <Route
               path="upload"

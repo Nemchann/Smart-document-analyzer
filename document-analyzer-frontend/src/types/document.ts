@@ -40,3 +40,30 @@ export interface DocumentListParams {
   limit?: number
   status?: DocumentStatus
 }
+
+export interface DocumentDetailResponse extends DocumentListItem {
+  file_path: string
+  extracted_data?: Record<string, unknown> | null
+  updated_at: string
+}
+
+export interface DocumentFixRequest {
+  field_name: string
+  new_value: unknown
+  reason?: string | null
+}
+
+export interface DocumentFixResponse {
+  document_id: string
+  field_name: string
+  old_value: unknown
+  new_value: unknown
+  is_corrected?: boolean
+  updated_at: string
+}
+
+export interface DocumentDeleteResponse {
+  id: string
+  deleted?: boolean
+  message?: string
+}
