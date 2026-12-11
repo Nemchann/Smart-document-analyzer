@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from app.api.routes import auth, documents
 from app.database import get_db
+from app.api.routes.search import router as search_router
 from app.core.exceptions import (
     app_exception_handler,
     validation_exception_handler,
@@ -47,3 +48,4 @@ async def root():
 # Подключаем роуты
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
+app.include_router(search_router, prefix="/api/v1")
