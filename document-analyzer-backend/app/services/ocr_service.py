@@ -3,7 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 from app.models.document import Document
 from app.database import get_db  # Импортируем factory для создания сессий
-
+from app.models.document_vector import DocumentVector
+from app.services.embedding_service import generate_embedding
 
 async def process_document_ocr(document_id: int, file_path: str):
     """
@@ -17,25 +18,25 @@ async def process_document_ocr(document_id: int, file_path: str):
             # Имитация работы модели (3 секунды)
             await asyncio.sleep(3)
 
-            # Тестовые данные распознавания
-            mock_extracted_data = {
-                "vin": "XTA210990Y2764851",
-                "brand": "LADA",
-                "model": "Vesta",
-                "year": 2021,
-                "engine_number": "111890012345"
-            }
+            mock_data = {"vin": "XTA...", "brand": "LADA", "model": "Vesta"}
+            text_for_embedding = " ".join(str(v) for v in mock_data.values())
+            embedding = generate_embedding(text_for_embedding)
 
-            # Обновляем статус и данные
+            # Обновляем статус документа
             await db.execute(
                 update(Document)
                 .where(Document.id == document_id)
-                .values(
-                    status="completed",
-                    extracted_data=mock_extracted_data,
-                    quality_score=0.95
-                )
+                .values(status="completed", extracted_data=mock_data)
             )
+
+            # Создаем вектор в отдельной таблице
+            vector_entry = DocumentVector(
+                document_id=document_id,
+                embedding=embedding,
+                text_chunk=text_for_embedding[:200]  # Обрезаем под лимит varchar(200)
+            )
+            db.add(vector_entry)
+
             await db.commit()
             print(f"[OCR DONE] Документ {document_id} обработан успешно")
 
