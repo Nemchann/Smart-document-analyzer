@@ -9,8 +9,6 @@ async def main():
 
     raw = result['raw_text']
     print(f'✅ RAW TEXT ({len(raw)} симв.): {raw[:200]}...')
-    print(f'VIN: {result["vin"]}')
-    print(f'Brand: {result["brand"]}')
 
 
 if __name__ == '__main__':
