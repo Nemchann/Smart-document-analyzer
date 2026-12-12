@@ -1,0 +1,17 @@
+
+services:
+  frontend:
+    build:
+      context: ../../document-analyzer-frontend
+      dockerfile: Dockerfile
+
+    container_name: doc_ai_frontend
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      api:
+        condition: service_started
+
+    restart: unless-stopped

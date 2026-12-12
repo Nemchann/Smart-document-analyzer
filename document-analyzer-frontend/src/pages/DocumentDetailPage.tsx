@@ -77,16 +77,14 @@ export function DocumentDetailPage({
   const [success, setSuccess] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  // Получение документа и автоматическое обновление
-  // статуса, пока выполняется обработка.
+ 
 
   useEffect(() => {
     const controller = new AbortController()
 
     let timer: ReturnType<typeof setTimeout> | undefined
 
-    setIsLoading(true)
-    setError('')
+    
 
     async function loadDocument() {
       try {
@@ -138,8 +136,10 @@ export function DocumentDetailPage({
   }, [id, token, revision, onUnauthorized])
 
   function refreshDocument() {
-    setRevision((value) => value + 1)
-  }
+  setIsLoading(true)
+  setError('')
+  setRevision((value) => value + 1)
+}
 
   function startEditing(key: string, value: unknown) {
     setActionError('')
