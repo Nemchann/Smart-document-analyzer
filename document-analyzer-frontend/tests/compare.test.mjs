@@ -125,3 +125,46 @@ test('Different value types are detected', () => {
 
   assert.equal(result.mismatched, 1)
 })
+
+test('Raw OCR text is excluded from comparison', () => {
+  const result = compareDocuments(
+    {
+      vin: 'XTA228',
+      brand: 'LADA',
+      raw_ocr_text: 'First OCR result',
+    },
+    {
+      vin: 'XTA228',
+      brand: 'LADA',
+      raw_ocr_text: 'Different OCR result',
+    },
+  )
+
+  assert.equal(result.total, 2)
+  assert.equal(result.matched, 2)
+  assert.equal(result.mismatched, 0)
+  assert.equal(result.missing, 0)
+
+  assert.equal(
+    result.fields.some(
+      (field) => field.key === 'raw_ocr_text',
+    ),
+    false,
+  )
+})
+
+test('Raw OCR text is ignored for legacy documents', () => {
+  const result = compareDocuments(
+    {
+      brand: 'LADA',
+      raw_ocr_text: 'Recognized text',
+    },
+    {
+      brand: 'LADA',
+    },
+  )
+
+  assert.equal(result.total, 1)
+  assert.equal(result.matched, 1)
+  assert.equal(result.missing, 0)
+})
