@@ -1,3 +1,4 @@
+# ocr_service.py
 import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import update
@@ -13,17 +14,25 @@ async def process_document_ocr(document_id: int, file_path: str):
         try:
             print(f"[OCR START] Обработка документа {document_id}")
 
+            # ✅ ЕДИНЫЙ ВЫЗОВ АДАПТЕРА
             mock_data = await recognize_document(file_path)
 
-            # ✅ Используем ТОЛЬКО существующие ключи
+            # Используем ключи, которые ГАРАНТИРОВАННО есть в адаптере
             embedding = generate_embedding(mock_data["text_for_embedding"])
+
+            extracted_payload = {
+                "vin": mock_data["clean_data"]["vin"],
+                "brand": mock_data["clean_data"]["brand"],
+                "model": mock_data["clean_data"]["model"],
+                "raw_ocr_text": mock_data["raw_text"]  # Кракозябры внутри JSON
+            }
 
             await db.execute(
                 update(Document)
                 .where(Document.id == document_id)
                 .values(
                     status="completed",
-                    extracted_data=mock_data["clean_data"]
+                    extracted_data=extracted_payload
                 )
             )
 
