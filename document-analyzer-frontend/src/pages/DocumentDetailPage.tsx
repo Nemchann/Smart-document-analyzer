@@ -279,9 +279,18 @@ export function DocumentDetailPage({
     )
   }
 
-  const fields = Object.entries(
-    document.extracted_data ?? {},
-  )
+  const extractedData = document.extracted_data ?? {}
+
+const rawOcrText = extractedData.raw_ocr_text
+
+const hasRawOcrText = Object.prototype.hasOwnProperty.call(
+  extractedData,
+  'raw_ocr_text',
+)
+
+const fields = Object.entries(extractedData).filter(
+  ([key]) => key !== 'raw_ocr_text',
+)
 
   const isProcessing = document.status === 'processing'
   const canEdit = document.status === 'completed'
@@ -412,14 +421,14 @@ export function DocumentDetailPage({
           </div>
         ) : (
           <>
-            {/* Удалить уведомление после подключения реального OCR */}
             <div className="detail-notice detail-notice-info">
-              <AlertCircle size={18} />
-              <span>
-                В текущей тестовой версии OCR используются
-                демонстрационные результаты распознавания.
-              </span>
-            </div>
+  <AlertCircle size={18} />
+  <span>
+    Структурированные поля могут содержать эталонные
+    или демонстрационные значения. Проверяйте данные
+    по оригиналу документа.
+  </span>
+</div>
 
             <div className="detail-fields">
               {fields.map(([key, value]) => (
@@ -532,8 +541,36 @@ export function DocumentDetailPage({
         )}
       </Card>
 
-      <Card padding="lg" className="detail-card">
-        <div className="detail-delete-heading">
+      
+        
+{document.status === 'completed' && hasRawOcrText && (
+  <Card padding="lg" className="detail-card">
+    <div className="detail-section-heading">
+      <ScanText size={22} />
+
+      <div>
+        <h2>Исходный текст OCR</h2>
+        <p>
+          Необработанный результат распознавания PaddleOCR.
+        </p>
+      </div>
+    </div>
+
+    <pre className="detail-raw-text">
+      {typeof rawOcrText === 'string' && rawOcrText.trim()
+        ? rawOcrText
+        : 'Не удалось распознать текст документа.'}
+    </pre>
+
+    <p className="detail-editor-hint">
+      Распознанный текст может содержать ошибки
+      и не является подтверждением подлинности документа.
+    </p>
+  </Card>
+)}
+
+<Card padding="lg" className="detail-card">
+  <div className="detail-delete-heading">
           <div>
             <h2>Управление документом</h2>
             <p>

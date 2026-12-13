@@ -78,6 +78,7 @@ export function compareDocuments(
   const fields: ComparisonField[] = []
 
   for (const key of keys) {
+  if (key === 'raw_ocr_text') continue
     const leftValue = Object.prototype.hasOwnProperty.call(
       leftData,
       key,

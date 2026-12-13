@@ -380,3 +380,34 @@
     flex-direction: column;
   }
 }
+
+/* результат OCR тут */
+
+.detail-raw-text {
+  min-width: 0;
+  max-height: 360px;
+  overflow: auto;
+
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .detail-raw-text {
+    max-height: 280px;
+    padding: var(--space-3);
+    font-size: 13px;
+  }
+}
