@@ -255,7 +255,51 @@ export function DocumentsPage({
             )}
           </div>
         ) : (
-          <div className="documents-table-scroll">
+          
+<div className="documents-table-scroll">
+  <div className="documents-mobile-list">
+    {data.items.map((document) => (
+      <Link
+        key={document.id}
+        to={`/documents/${document.id}`}
+        className="documents-mobile-card"
+      >
+        <div className="documents-mobile-header">
+          <div className="dashboard-file-icon">
+            <FileText size={22} aria-hidden="true" />
+          </div>
+
+          <div className="documents-mobile-info">
+            <strong>{document.filename}</strong>
+
+            <span>
+              {document.document_type
+                ? documentTypeLabels[document.document_type]
+                : 'Тип не определён'}
+            </span>
+          </div>
+
+          <ChevronRight
+            size={18}
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="documents-mobile-meta">
+          <DocumentStatusBadge
+            status={document.status}
+          />
+
+          <span>
+            {dateFormatter.format(
+              new Date(document.created_at),
+            )}
+          </span>
+        </div>
+      </Link>
+    ))}
+  </div>
+
             <table className="documents-table">
               <thead>
                 <tr>

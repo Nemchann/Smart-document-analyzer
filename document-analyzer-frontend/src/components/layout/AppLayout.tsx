@@ -1,7 +1,9 @@
 
 import { Outlet } from 'react-router'
+
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
+import { MobileNavigation } from './MobileNavigation'
 
 import type { Theme } from '../../hooks/useTheme'
 import type { UserResponse } from '../../types/auth'
@@ -21,16 +23,27 @@ export function AppLayout({
 }: AppLayoutProps) {
   return (
     <div className="app-shell">
-      <Sidebar
-        user={user}
-        onLogout={onLogout}
-      />
+      <div className="desktop-sidebar">
+        <Sidebar
+          user={user}
+          onLogout={onLogout}
+        />
+      </div>
 
       <div className="app-workspace">
-        <Header
+        <MobileNavigation
+          user={user}
           theme={theme}
           onThemeChange={onThemeChange}
+          onLogout={onLogout}
         />
+
+        <div className="desktop-header">
+          <Header
+            theme={theme}
+            onThemeChange={onThemeChange}
+          />
+        </div>
 
         <main className="app-content">
           <Outlet />

@@ -120,8 +120,8 @@ export function UploadPage({
 
     try {
       const response = await documentService.upload(
-        file,
         token,
+        file,
       )
 
       setResult(response)

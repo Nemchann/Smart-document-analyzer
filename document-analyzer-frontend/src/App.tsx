@@ -8,33 +8,59 @@ import {
   useParams,
 } from 'react-router'
 
-import { DocumentsPage } from './pages/DocumentsPage'
-import { DashboardPage } from './pages/DashboardPage' 
 import { useTheme } from './hooks/useTheme'
 import { useAuth } from './hooks/useAuth'
 
 import { AppLayout } from './components/layout/AppLayout'
+import { AuthLayout } from './components/layout/AuthLayout'
+import { ScrollToTop } from './components/layout/ScrollToTop'
+
 import { Card } from './components/ui/Card'
 
 import { RegisterPage } from './pages/RegisterPage'
 import { LoginPage } from './pages/LoginPage'
+import { DashboardPage } from './pages/DashboardPage'
 import { UploadPage } from './pages/UploadPage'
+import { DocumentsPage } from './pages/DocumentsPage'
+import { DocumentDetailPage } from './pages/DocumentDetailPage'
+import { SearchPage } from './pages/SearchPage'
+import { ComparePage } from './pages/ComparePage'
+import { SettingsPage } from './pages/SettingsPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 import './App.css'
 
-function PlaceholderPage({ title }: { title: string }) {
+function SessionLoading() {
   return (
     <Card padding="lg" className="placeholder-page">
-      <h1>{title}</h1>
-      <p>Страница находится в разработке</p>
+      <h1>Восстанавливаем сессию...</h1>
     </Card>
   )
 }
 
-function DocumentPage() {
+interface DocumentPageProps {
+  token: string
+  onUnauthorized: () => void
+}
+
+function DocumentPage({
+  token,
+  onUnauthorized,
+}: DocumentPageProps) {
   const { id } = useParams()
 
-  return <PlaceholderPage title={`Документ ${id}`} />
+  if (!id) {
+    return <Navigate to="/documents" replace />
+  }
+
+  return (
+    <DocumentDetailPage
+      key={id}
+      id={id}
+      token={token}
+      onUnauthorized={onUnauthorized}
+    />
+  )
 }
 
 function App() {
@@ -43,21 +69,25 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
+
       <Routes>
+        {/* Публичная часть приложения */}
+
         <Route
           element={
-            <AppLayout
+            <AuthLayout
               theme={theme}
               onThemeChange={setTheme}
-              user={auth.user}
-              onLogout={auth.logout}
             />
           }
         >
           <Route
             path="login"
             element={
-              auth.isAuthenticated ? (
+              auth.isRestoring ? (
+                <SessionLoading />
+              ) : auth.isAuthenticated ? (
                 <Navigate to="/" replace />
               ) : (
                 <LoginPage auth={auth} />
@@ -69,7 +99,7 @@ function App() {
             path="register"
             element={
               auth.isRestoring ? (
-                <PlaceholderPage title="Восстанавливаем сессию..." />
+                <SessionLoading />
               ) : auth.isAuthenticated ? (
                 <Navigate to="/" replace />
               ) : (
@@ -77,53 +107,79 @@ function App() {
               )
             }
           />
+        </Route>
+
+        {/* Проверка авторизации */}
+
+        <Route
+          element={
+            auth.isRestoring ? (
+              <div className="auth-layout">
+                <div />
+
+                <main className="auth-layout-main">
+                  <SessionLoading />
+                </main>
+              </div>
+            ) : auth.isAuthenticated ? (
+              <Outlet />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        >
+          {/* Защищённое рабочее пространство */}
 
           <Route
             element={
-              auth.isRestoring ? (
-                <PlaceholderPage title="Восстанавливаем сессию..." />
-              ) : auth.isAuthenticated ? (
-                <Outlet />
-              ) : (
-                <Navigate to="/login" replace />
-              )
+              <AppLayout
+                theme={theme}
+                onThemeChange={setTheme}
+                user={auth.user}
+                onLogout={auth.logout}
+              />
             }
           >
-            
-<Route
-  index
-  element={
-    auth.token ? (
-      <DashboardPage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+            <Route
+              index
+              element={
+                auth.token ? (
+                  <DashboardPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
 
-
-            
-<Route
-  path="documents"
-  element={
-    auth.token ? (
-      <DocumentsPage
-        token={auth.token}
-        onUnauthorized={auth.logout}
-      />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
-
+            <Route
+              path="documents"
+              element={
+                auth.token ? (
+                  <DocumentsPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
 
             <Route
               path="documents/:id"
-              element={<DocumentPage />}
+              element={
+                auth.token ? (
+                  <DocumentPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
@@ -142,24 +198,53 @@ function App() {
 
             <Route
               path="compare"
-              element={<PlaceholderPage title="Сравнение" />}
+              element={
+                auth.token ? (
+                  <ComparePage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
               path="search"
-              element={<PlaceholderPage title="Поиск" />}
+              element={
+                auth.token ? (
+                  <SearchPage
+                    token={auth.token}
+                    onUnauthorized={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
             />
 
             <Route
               path="settings"
-              element={<PlaceholderPage title="Настройки" />}
+              element={
+                auth.user ? (
+                  <SettingsPage
+                    user={auth.user}
+                    theme={theme}
+                    onThemeChange={setTheme}
+                    onLogout={auth.logout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
             />
           </Route>
-
-          <Route
-            path="*"
-            element={<PlaceholderPage title="Страница не найдена" />}
-          />
         </Route>
       </Routes>
     </BrowserRouter>
